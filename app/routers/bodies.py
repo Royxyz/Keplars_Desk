@@ -13,5 +13,5 @@ def list_bodies(db: SessionDep):
 
 
 @router.get("/{name}", response_model=BodyResponse)
-def bodies_by_name(db: SessionDep, body_name: str):
-    return get_body_by_name(db, body_name)
+def bodies_by_name(db: SessionDep, name: str):
+    return get_body_by_name(db, name)

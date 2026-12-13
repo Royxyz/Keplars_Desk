@@ -21,27 +21,41 @@ async def kepler_exception_handler(request: Request, exc: Exception) -> JSONResp
             "error": exc.error,
             "detail": exc.detail,
         },
-    )     
-   
+    )
+
+
+class ValueError(KeplerError):
+    status_code = 422
+    error = "VALUE_ERROR"
+
+
+class ConflictError(KeplerError):
+    status_code = 409
+    error = "CONFLICT_ERROR"
+
+
+class DomainError(KeplerError):
+    status_code = 500
+    error = "DOMAIN_ERROR"
+
+
+class NotFoundError(KeplerError):
+    status_code = 404
+    error = "RESOURCE_NOT_FOUND"
+
+
 class ServiceUnavailable(KeplerError):
     error = "DB unavailable"
     status_code = 503
-        
-class InsufficientFuel(KeplerError):
-    error = "INSUFFICIENT_FUEL"
-    status_code = 422
 
-class SpacecraftDestroyed(KeplerError):
-    error = "SPACECRAFT_DESTROYED"
-    status_code = 409
 
-class NoConvergence(KeplerError):
+class NoConvergence(DomainError):
     error = "NO_CONVERGENCE"
-    status_code = 500
 
-class BodyNotFound(KeplerError):
+
+class PhysicsError(ValueError):
+    error = "PHYSICS_ERROR"
+
+
+class BodyNotFound(NotFoundError):
     error = "BODY_NOT_FOUND"
-    status_code = 404
-
-
-

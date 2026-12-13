@@ -1,52 +1,96 @@
-import numpy as np
+import math
+
+from app.exceptions import PhysicsError
+from app.schemas.orbits import EscapeResponse, OrbitResponse, VisVivaResponse
 
 
 def get_surface_gravity(mu: float, radius: float) -> float:
-    return mu / np.pow(radius, 2)
+    if mu <= 0.0 or radius <= 0.0:
+        raise PhysicsError(detail={"msg": "mu and radius must be positive."})
+    return mu / (radius**2)
 
 
 def get_escape_velocity(mu: float, radius: float) -> float:
-    return np.sqrt(2 * mu / radius)
+    if mu <= 0.0 or radius <= 0.0:
+        raise PhysicsError(detail={"msg": "mu and radius must be positive."})
+    return math.sqrt(2.0 * mu / radius)
 
 
 def get_sync_radius(mu: float, period: float) -> float:
-    return np.cbrt((mu * np.pow(period, 2)) / (4 * np.pi**2))
+    if mu <= 0.0 or period == 0.0:
+        raise PhysicsError(
+            detail={"msg": "mu must be positive and period must be non-zero."}
+        )
+    return math.cbrt((mu * (period**2)) / (4.0 * math.pi**2))
 
 
-class Orbit:
-    body_radius: float
-    body_mu: float
-    a: float
-    ecc: float
-    period: float
-    periapsis: float
-    apoapsis: float
-    periapsis_altitude: float
-    apoapsis_altitude: float
-    specific_mech_energy: float
-    specific_ang_momentum: float
-    mean_motion: float
-    v_apoapsis: float
-    v_periapsis: float
+def compute_orbit_properties(
+    mu: float,
+    body_radius: float,
+    a_km: float,
+    ecc: float,
+) -> OrbitResponse:
+    if mu <= 0.0 or body_radius <= 0.0:
+        raise PhysicsError(detail={"msg": "Body mu and radius must be positive."})
+    if a_km <= 0.0:
+        raise PhysicsError(
+            detail={"msg": f"Semi-major axis a_km must be positive, got {a_km}."}
+        )
+    if not (0.0 <= ecc < 1.0):
+        raise PhysicsError(
+            detail={"msg": f"Eccentricity must satisfy 0 <= ecc < 1, got {ecc}."}
+        )
 
-    def __init__(self, radius: float, mu: float, a: float, ecc: float) -> None:
-        self.body_radius = radius
-        self.body_mu = mu
-        self.a = a
-        self.ecc = ecc
-        self.period = 2 * np.pi * np.sqrt(np.pow(a, 3) / mu)
-        self.apoapsis = a * (1 + ecc)
-        self.periapsis = a * (1 - ecc)
-        self.apoapsis_altitude = a * (1 + ecc) - radius
-        self.periapsis_altitude = a * (1 - ecc) - radius
-        self.specific_mech_energy = -(0.5 * mu / a)
-        self.specific_ang_momentum = np.sqrt(mu * a * (1 - np.pow(ecc, 2)))
-        self.mean_motion = np.sqrt(mu / np.pow(a, 3))
-        self.v_apoapsis = np.sqrt((mu / a) * (1 - ecc) / (1 + ecc))
-        self.v_periapsis = np.sqrt((mu / a) * (1 + ecc) / (1 - ecc))
+    periapsis = a_km * (1.0 - ecc)
+    apoapsis = a_km * (1.0 + ecc)
 
-    def get_orbital_speed(self, radius: float):
-        return np.sqrt(self.body_mu * ((2 / radius) - (1 / self.a)))
+    return OrbitResponse(
+        period=2.0 * math.pi * math.sqrt((a_km**3) / mu),
+        periapsis=periapsis,
+        apoapsis=apoapsis,
+        periapsis_altitude=periapsis - body_radius,
+        apoapsis_altitude=apoapsis - body_radius,
+        specific_mech_energy=-0.5 * mu / a_km,
+        specific_ang_momentum=math.sqrt(mu * a_km * (1.0 - ecc**2)),
+        mean_motion=math.sqrt(mu / (a_km**3)),
+        v_apoapsis=math.sqrt((mu / a_km) * (1.0 - ecc) / (1.0 + ecc)),
+        v_periapsis=math.sqrt((mu / a_km) * (1.0 + ecc) / (1.0 - ecc)),
+    )
 
-    def get_escape_speed(self, radius: float):
-        return np.sqrt(2 * self.body_mu / radius) - self.get_orbital_speed(radius)
+
+def compute_orbital_speed(
+    mu: float,
+    a_km: float,
+    radius_km: float,
+) -> float:
+    if mu <= 0.0 or radius_km <= 0.0:
+        raise PhysicsError(detail={"msg": "mu and radius must be positive."})
+    if a_km == 0.0:
+        raise PhysicsError(detail={"msg": "Semi-major axis a_km cannot be zero."})
+
+    term = (2.0 / radius_km) - (1.0 / a_km)
+    if term < 0.0:
+        raise PhysicsError(
+            detail={
+                "msg": f"Radius {radius_km} km exceeds the maximum reachable distance "
+                f"(2a = {2.0 * a_km} km) for semi-major axis {a_km} km."
+            }
+        )
+
+    return math.sqrt(mu * term)
+
+
+def compute_vis_viva(mu: float, a_km: float, radius_km: float) -> VisVivaResponse:
+    return VisVivaResponse(
+        orbital_speed_km_s=compute_orbital_speed(mu, a_km, radius_km)
+    )
+
+
+def compute_escape(mu: float, a_km: float, radius_km: float) -> EscapeResponse:
+    v_esc = get_escape_velocity(mu, radius_km)
+    v_orb = compute_orbital_speed(mu, a_km, radius_km)
+    return EscapeResponse(
+        escape_velocity_km_s=v_esc,
+        orbital_speed_km_s=v_orb,
+        escape_delta_v_km_s=max(0.0, v_esc - v_orb),
+    )

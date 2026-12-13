@@ -1,28 +1,30 @@
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.exceptions import BodyNotFound
-from app.models import CelestialBody
-from app.physics.kepler import Orbit
-from app.schemas.orbits import OrbitRequest
+from app.physics.kepler import (
+    compute_escape,
+    compute_orbit_properties,
+    compute_vis_viva,
+)
+from app.schemas.orbits import (
+    EscapeResponse,
+    OrbitRequest,
+    OrbitResponse,
+    VisVivaRequest,
+    VisVivaResponse,
+)
+from app.services.bodies import get_body
 
 
-def get_orbit_properties(db: Session, data: OrbitRequest, output: int):
-    body = db.scalar(
-        select(CelestialBody).where(CelestialBody.name.ilike(f"%{data.body_name}%"))
-    )
-    
-    if body is None:
-        raise BodyNotFound()
-    
-    orbit = Orbit(body.radius_km, body.mu_km3_s2, data.a_km, data.ecc)
-    
-    if output == 1:
-        return {"orbital_speed" : orbit.get_orbital_speed(data.radius)}
-    if output == 2:
-        return {"escape speed" : orbit.get_escape_speed(data.radius)}
-    if output == 0:
-        return orbit
+def get_orbit_properties(db: Session, data: OrbitRequest) -> OrbitResponse:
+    body = get_body(db, data.body_name)
+    return compute_orbit_properties(body.mu_km3_s2, body.radius_km, data.a_km, data.ecc)
 
 
-    
+def get_vis_viva(db: Session, data: VisVivaRequest) -> VisVivaResponse:
+    body = get_body(db, data.body_name)
+    return compute_vis_viva(body.mu_km3_s2, data.a_km, data.radius)
+
+
+def get_escape(db: Session, data: VisVivaRequest) -> EscapeResponse:
+    body = get_body(db, data.body_name)
+    return compute_escape(body.mu_km3_s2, data.a_km, data.radius)

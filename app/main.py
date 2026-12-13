@@ -8,6 +8,7 @@ from app.config import settings
 from app.db import Base, engine
 from app.exceptions import KeplerError, kepler_exception_handler
 from app.routers.bodies import router as bodies
+from app.routers.frames import router as frames
 from app.routers.health import router as health
 from app.routers.orbits import router as orbits
 
@@ -48,3 +49,6 @@ app.add_exception_handler(KeplerError, kepler_exception_handler)
 app.include_router(health, tags=["Health Check"])
 app.include_router(bodies, prefix=f"{API_PREFIX}/bodies", tags=["Celestial Bodies"])
 app.include_router(orbits, prefix=f"{API_PREFIX}/calc", tags=["Orbit basics"])
+app.include_router(
+    frames, prefix=f"{API_PREFIX}/calc", tags=["Element to State Conversions"]
+)

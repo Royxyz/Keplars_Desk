@@ -23,6 +23,9 @@ build/
 .env.*.local
 *.md
 *.pdf
+openapi.json
+*.ps1
+tests/*.txt
 
 # Database
 data/*.db

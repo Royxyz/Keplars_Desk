@@ -30,12 +30,7 @@ def get_bodies(db: Session):
 
 
 def get_body_by_name(db: Session, name: str):
-    body = db.scalars(
-        select(CelestialBody).where(CelestialBody.name.ilike(f"%{name}%"))
-    ).first()
-
-    if body is None:
-        raise BodyNotFound()
+    body = get_body(db, name)
 
     resultBody = BodyResponse(
         id=body.id,
@@ -52,3 +47,16 @@ def get_body_by_name(db: Session, name: str):
     )
 
     return resultBody
+
+
+def get_body(db: Session, body_name: str):
+    body = db.scalar(
+        select(CelestialBody).where(CelestialBody.name.ilike(f"%{body_name}%"))
+    )
+
+    if body is None:
+        raise BodyNotFound(
+            detail={"msg": f"celestial body with name {body_name} not found"}
+        )
+
+    return body
