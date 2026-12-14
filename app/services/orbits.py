@@ -5,10 +5,12 @@ from app.physics.kepler import (
     compute_orbit_properties,
     compute_vis_viva,
 )
+from app.physics.propagation import propagate_orbit
 from app.schemas.orbits import (
     EscapeResponse,
     OrbitRequest,
     OrbitResponse,
+    PropagateRequest,
     VisVivaRequest,
     VisVivaResponse,
 )
@@ -28,3 +30,14 @@ def get_vis_viva(db: Session, data: VisVivaRequest) -> VisVivaResponse:
 def get_escape(db: Session, data: VisVivaRequest) -> EscapeResponse:
     body = get_body(db, data.body_name)
     return compute_escape(body.mu_km3_s2, data.a_km, data.radius)
+
+
+def propagate_orbit_service(db: Session, data: PropagateRequest):
+    body = get_body(db, data.body)
+    return propagate_orbit(
+        elements=data.elements_at_t0,
+        body_mu=body.mu_km3_s2,
+        body_R=body.radius_km,
+        dt_s=data.dt_s,
+        tol=1e-10,
+    )
