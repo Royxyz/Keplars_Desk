@@ -25,6 +25,7 @@ class Settings(BaseSettings):
         return Path("data/keplers_desk.db").resolve()
 
 
+
 @lru_cache
 def get_settings() -> Settings:
     return Settings()

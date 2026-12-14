@@ -4,7 +4,7 @@ from app.schemas.frames import KeplerElements, Vec3
 
 
 class OrbitRequest(BaseModel):
-    body_name: str = Field(min_length=1)
+    body: str = Field(min_length=1)
     a_km: float = Field(gt=0, allow_inf_nan=False)
     ecc: float = Field(ge=0.0, lt=1.0, allow_inf_nan=False)
 
@@ -23,7 +23,7 @@ class OrbitResponse(BaseModel):
 
 
 class VisVivaRequest(BaseModel):
-    body_name: str = Field(min_length=1)
+    body: str = Field(min_length=1)
     a_km: float = Field(gt=0, allow_inf_nan=False)
     radius: float = Field(gt=0, allow_inf_nan=False)
 
