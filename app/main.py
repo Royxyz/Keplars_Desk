@@ -4,8 +4,9 @@ from fastapi import FastAPI
 from fastapi_swagger_ui_theme import setup_swagger_ui_theme
 
 import app.models
+from app.caches.body_cache import initialize_cache
 from app.config import settings
-from app.db import Base, engine
+from app.db import Base, engine, get_db_context
 from app.exceptions import KeplerError, kepler_exception_handler
 from app.routers.bodies import router as bodies
 from app.routers.frames import router as frames
@@ -19,6 +20,10 @@ API_PREFIX = "/api/v1"
 async def lifespan(app: FastAPI):
     settings.database_path.parent.mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(bind=engine)
+
+    with get_db_context() as db:
+        initialize_cache(db)
+
     yield
 
 

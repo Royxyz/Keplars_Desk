@@ -1,6 +1,12 @@
 from fastapi import APIRouter
 
-from app.db import SessionDep
+from app.caches.body_cache import get_cache
+from app.physics.kepler import (
+    compute_escape,
+    compute_orbit_properties,
+    compute_vis_viva,
+)
+from app.physics.propagation import propagate_orbit
 from app.schemas.orbits import (
     EscapeResponse,
     OrbitRequest,
@@ -10,31 +16,35 @@ from app.schemas.orbits import (
     VisVivaRequest,
     VisVivaResponse,
 )
-from app.services.orbits import (
-    get_escape,
-    get_orbit_properties,
-    get_vis_viva,
-    propagate_orbit_service,
-)
 
 router = APIRouter()
 
 
 @router.post("/orbit-properties", response_model=OrbitResponse)
-def orbit_properties(db: SessionDep, data: OrbitRequest):
-    return get_orbit_properties(db, data)
+def orbit_properties(data: OrbitRequest):
+    body = get_cache().require_by_name(data.body)
+    return compute_orbit_properties(body.mu_km3_s2, body.radius_km, data.a_km, data.ecc)
 
 
 @router.post("/vis-viva", response_model=VisVivaResponse)
-def orbital_speed(db: SessionDep, data: VisVivaRequest):
-    return get_vis_viva(db, data)
+def orbital_speed(data: VisVivaRequest):
+    body = get_cache().require_by_name(data.body)
+    return compute_vis_viva(body.mu_km3_s2, data.a_km, data.radius)
 
 
 @router.post("/escape", response_model=EscapeResponse)
-def escape_speed(db: SessionDep, data: VisVivaRequest):
-    return get_escape(db, data)
+def escape_speed(data: VisVivaRequest):
+    body = get_cache().require_by_name(data.body)
+    return compute_escape(body.mu_km3_s2, data.a_km, data.radius)
 
 
 @router.post("/propagate", response_model=PropagateResponse)
-def propagate_orbit(db: SessionDep, data: PropagateRequest):
-    return propagate_orbit_service(db, data)
+def propagate_orbit_in_time(data: PropagateRequest):
+    body = get_cache().require_by_name(data.body)
+    return propagate_orbit(
+        elements=data.elements_at_t0,
+        body_mu=body.mu_km3_s2,
+        body_R=body.radius_km,
+        dt_s=data.dt_s,
+        tol=1e-10,
+    )

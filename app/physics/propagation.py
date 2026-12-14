@@ -73,7 +73,7 @@ def propagate_orbit(
     M0 = nu_to_M(math.radians(elements.nu_deg), elements.ecc) % math.tau
 
     period = math.tau * math.sqrt(elements.a_km**3 / body_mu)
-    orbits_completed = dt_s / period
+    orbits_completed = abs(dt_s / period)
     mean_motion = math.tau / period
 
     M1 = M0 + mean_motion * dt_s
@@ -89,8 +89,8 @@ def propagate_orbit(
         )
 
     E1 = solve_kepler(M1, elements.ecc, tol, 15)
-    new_nu_deg= math.degrees(E_to_nu(E1, elements.ecc))
-    
+    new_nu_deg = math.degrees(E_to_nu(E1, elements.ecc))
+
     elements.nu_deg = new_nu_deg
 
     return PropagateResponse(
