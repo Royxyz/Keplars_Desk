@@ -9,12 +9,18 @@ from app.exceptions import ServiceUnavailable
 router = APIRouter()
 
 
-@router.get("/")
+@router.get(
+    "/",
+    description="Basic service liveness check.",
+)
 def root():
     return {"status": "ok", "name": settings.app_name}
 
 
-@router.get("/health")
+@router.get(
+    "/health",
+    description="Database connectivity check.",
+)
 def db_check(db: SessionDep):
     try:
         db.execute(text("SELECT 1"))

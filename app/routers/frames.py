@@ -9,7 +9,11 @@ from app.schemas.frames import ECIRequest, ECIResponse, KeplerRequest, KeplerRes
 router = APIRouter()
 
 
-@router.post("/elements-to-state", response_model=ECIResponse)
+@router.post(
+    "/elements-to-state",
+    response_model=ECIResponse,
+    description="Convert Keplerian elements to ECI position and velocity. Rejects orbits intersecting the body.",
+)
 def element_to_state(data: KeplerRequest):
 
     body = get_cache().require_by_name(data.body)
@@ -27,7 +31,11 @@ def element_to_state(data: KeplerRequest):
     return kepler_to_eci(data.elements, body.mu_km3_s2, body.radius_km)
 
 
-@router.post("/state-to-elements", response_model=KeplerResponse)
+@router.post(
+    "/state-to-elements",
+    response_model=KeplerResponse,
+    description="Convert ECI position and velocity to Keplerian elements. Rejects positions inside the body or zero velocity.",
+)
 def state_to_element(data: ECIRequest):
     body = get_cache().require_by_name(data.body)
 
