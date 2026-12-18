@@ -72,7 +72,7 @@ class PropagateResponse(BaseModel):
     ``orbits_completed`` is 0 for parabolic and hyperbolic orbits.
     """
 
-    new_kepler_elemements: KeplerElements = Field(
+    new_kepler_elements: KeplerElements = Field(
         description="Kepler elements after propagation [deg]",
     )
     orbits_completed: int = Field(

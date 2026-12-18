@@ -66,7 +66,7 @@ def eci_to_kepler(
     is_parabolic = abs(e - 1.0) < tol_e or energy == 0.0
     if is_parabolic:
         e = 1.0
-        a = np.inf
+        a = p  # for parabolic orbit a_km = semi-latus rectum in km
     else:
         a = float(-mu / (2.0 * energy))
 
@@ -201,15 +201,9 @@ def kepler_to_eci(
         raise PhysicsError(
             detail={"msg": f"Eccentricity e must be non-negative, got {e}."}
         )
-    if a is None or abs(e - 1.0) < tol_e:
-        raise PhysicsError(
-            detail={
-                "msg": "Parabolic case (e ≈ 1 or a is None) is not supported here. "
-                "Parameterize with semi-latus rectum p directly."
-            }
-        )
 
-    p = a * (1.0 - e**2)
+    p = a if abs(e - 1.0) < tol_e else a * (1.0 - e**2)
+
     if p <= 0.0:
         raise PhysicsError(
             detail={
