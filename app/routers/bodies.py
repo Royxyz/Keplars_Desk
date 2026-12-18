@@ -7,7 +7,11 @@ from app.schemas.bodies import BodyResponse
 router = APIRouter()
 
 
-@router.get("/", response_model=list[BodyResponse])
+@router.get(
+    "/",
+    response_model=list[BodyResponse],
+    description="List all celestial bodies with physical parameters and derived values (surface gravity, escape velocity, synchronous radius).",
+)
 def list_bodies():
     bodies = get_cache().all
     results: list[BodyResponse] = []
@@ -30,7 +34,11 @@ def list_bodies():
     return results
 
 
-@router.get("/{name}", response_model=BodyResponse)
+@router.get(
+    "/{name}",
+    response_model=BodyResponse,
+    description="Get one celestial body by name (case-insensitive) including derived surface gravity, escape velocity, and synchronous radius.",
+)
 def bodies_by_name(name: str):
     body = get_cache().require_by_name(name)
     resultBody = BodyResponse(

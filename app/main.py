@@ -12,6 +12,7 @@ from app.routers.bodies import router as bodies
 from app.routers.frames import router as frames
 from app.routers.health import router as health
 from app.routers.orbits import router as orbits
+from app.routers.stream import router as orbit_stream
 
 API_PREFIX = "/api/v1"
 
@@ -53,7 +54,10 @@ app.add_exception_handler(KeplerError, kepler_exception_handler)
 
 app.include_router(health, tags=["Health Check"])
 app.include_router(bodies, prefix=f"{API_PREFIX}/bodies", tags=["Celestial Bodies"])
-app.include_router(orbits, prefix=f"{API_PREFIX}/calc", tags=["Orbit basics"])
+app.include_router(orbits, prefix=f"{API_PREFIX}/calc", tags=["Orbit Basics"])
+app.include_router(
+    orbit_stream, prefix=f"{API_PREFIX}/calc", tags=["Orbit Prop Stream"]
+)
 app.include_router(
     frames, prefix=f"{API_PREFIX}/calc", tags=["Element to State Conversions"]
 )
