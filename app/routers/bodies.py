@@ -1,7 +1,6 @@
 from fastapi import APIRouter
 
 from app.caches.body_cache import get_cache
-from app.physics.kepler import get_escape_velocity, get_surface_gravity, get_sync_radius
 from app.schemas.bodies import BodyResponse
 
 router = APIRouter()
@@ -25,9 +24,9 @@ def list_bodies():
             j2=body.j2,
             atmosphere_height_km=body.atmosphere_height_km,
             soi_radius_km=body.soi_radius_km,
-            surface_gravity=get_surface_gravity(body.mu_km3_s2, body.radius_km),
-            escape_velocity=get_escape_velocity(body.mu_km3_s2, body.radius_km),
-            sync_orbit_radius=get_sync_radius(body.mu_km3_s2, body.rotation_period_s),
+            surface_gravity=body.surface_gravity,
+            escape_velocity=body.escape_velocity,
+            sync_orbit_radius=body.sync_orbit_radius,
         )
         results.append(resultBody)
 
@@ -41,6 +40,7 @@ def list_bodies():
 )
 def bodies_by_name(name: str):
     body = get_cache().require_by_name(name)
+
     resultBody = BodyResponse(
         id=body.id,
         name=body.name,
@@ -50,9 +50,9 @@ def bodies_by_name(name: str):
         j2=body.j2,
         atmosphere_height_km=body.atmosphere_height_km,
         soi_radius_km=body.soi_radius_km,
-        surface_gravity=get_surface_gravity(body.mu_km3_s2, body.radius_km),
-        escape_velocity=get_escape_velocity(body.mu_km3_s2, body.radius_km),
-        sync_orbit_radius=get_sync_radius(body.mu_km3_s2, body.rotation_period_s),
+        surface_gravity=body.surface_gravity,
+        escape_velocity=body.escape_velocity,
+        sync_orbit_radius=body.sync_orbit_radius,
     )
 
     return resultBody

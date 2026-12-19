@@ -12,6 +12,7 @@ from app.routers.bodies import router as bodies
 from app.routers.frames import router as frames
 from app.routers.health import router as health
 from app.routers.orbits import router as orbits
+from app.routers.propulsion import router as rocket
 from app.routers.stream import router as orbit_stream
 
 API_PREFIX = "/api/v1"
@@ -61,3 +62,4 @@ app.include_router(
 app.include_router(
     frames, prefix=f"{API_PREFIX}/calc", tags=["Element to State Conversions"]
 )
+app.include_router(rocket, prefix=f"{API_PREFIX}/plan", tags=["Burn Planning"])

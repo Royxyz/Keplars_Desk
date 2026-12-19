@@ -20,14 +20,24 @@ class Settings(BaseSettings):
     def database_path(self) -> Path:
         url = self.database_url
         if url.startswith("sqlite:///"):
-            rel = url[len("sqlite:///"):]
+            rel = url[len("sqlite:///") :]
             return Path(rel).resolve()
         return Path("data/keplers_desk.db").resolve()
 
+
+class Constants(BaseSettings):
+    g0_km_s2: float = 0.009798286708171422
 
 
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
 
+
+@lru_cache
+def get_constants() -> Constants:
+    return Constants()
+
+
 settings = get_settings()
+constants = get_constants()

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.exceptions import BodyNotFound
 from app.models import CelestialBody
+from app.physics.kepler import get_escape_velocity, get_surface_gravity, get_sync_radius
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,6 +20,9 @@ class CelestialBodyData:
     j2: float
     atmosphere_height_km: float
     soi_radius_km: float | None
+    surface_gravity: float
+    escape_velocity: float
+    sync_orbit_radius: float
 
     @property
     def max_atmosphere_radius_km(self) -> float:
@@ -75,6 +79,9 @@ def load_celestial_bodies(session: Session) -> CelestialBodyCache:
             j2=row.j2,
             atmosphere_height_km=row.atmosphere_height_km,
             soi_radius_km=row.soi_radius_km,
+            surface_gravity=get_surface_gravity(row.mu_km3_s2, row.radius_km),
+            escape_velocity=get_escape_velocity(row.mu_km3_s2, row.radius_km),
+            sync_orbit_radius=get_sync_radius(row.mu_km3_s2, row.radius_km),
         )
         for row in result.all()
     )

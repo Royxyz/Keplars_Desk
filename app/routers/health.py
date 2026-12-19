@@ -4,7 +4,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import settings
 from app.db import SessionDep
-from app.exceptions import ServiceUnavailable
+from app.exceptions import ServiceUnavailableError
 
 router = APIRouter()
 
@@ -30,4 +30,4 @@ def db_check(db: SessionDep):
             "database": str(settings.database_url),
         }
     except SQLAlchemyError:
-        raise ServiceUnavailable()
+        raise ServiceUnavailableError()
