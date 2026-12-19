@@ -1,14 +1,78 @@
+from typing import Any
+
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
 
 class KeplerError(Exception):
-    error: str = "INTERNAL_ERROR"
+    code: str = "INTERNAL_ERROR"
     status_code: int = 500
 
-    def __init__(self, detail: dict | None = None, message: str | None = None):
+    def __init__(
+        self,
+        detail: dict[str, Any] | None = None,
+        message: str | None = None,
+    ) -> None:
         self.detail = detail or {}
-        super().__init__(message or self.error)
+        super().__init__(message or self.code)
+
+
+class NotFoundError(KeplerError):
+    code = "RESOURCE_NOT_FOUND"
+    status_code = 404
+
+
+class ValidationError(KeplerError):
+    code = "VALIDATION_ERROR"
+    status_code = 422
+
+
+class ConflictError(KeplerError):
+    code = "CONFLICT"
+    status_code = 409
+
+
+class DomainError(KeplerError):
+    code = "DOMAIN_ERROR"
+    status_code = 422
+
+
+class ServiceUnavailableError(KeplerError):
+    code = "SERVICE_UNAVAILABLE"
+    status_code = 503
+
+
+class BodyNotFound(NotFoundError):
+    code = "BODY_NOT_FOUND"
+
+
+class SpacecraftNotFound(NotFoundError):
+    code = "SPACECRAFT_NOT_FOUND"
+
+
+class StationNotFound(NotFoundError):
+    code = "STATION_NOT_FOUND"
+
+
+class ContractNotFound(NotFoundError):
+    code = "CONTRACT_NOT_FOUND"
+
+
+class InsufficientFuel(DomainError):
+    code = "INSUFFICIENT_FUEL"
+
+
+class SpacecraftDestroyed(ConflictError):
+    code = "SPACECRAFT_DESTROYED"
+
+
+class NoConvergence(DomainError):
+    code = "NO_CONVERGENCE"
+    status_code = 500
+
+
+class PhysicsError(DomainError):
+    code = "PHYSICS_ERROR"
 
 
 async def kepler_exception_handler(request: Request, exc: Exception) -> JSONResponse:
@@ -18,44 +82,7 @@ async def kepler_exception_handler(request: Request, exc: Exception) -> JSONResp
     return JSONResponse(
         status_code=exc.status_code,
         content={
-            "error": exc.error,
+            "error": exc.code,
             "detail": exc.detail,
         },
     )
-
-
-class ValueError(KeplerError):
-    status_code = 422
-    error = "VALUE_ERROR"
-
-
-class ConflictError(KeplerError):
-    status_code = 409
-    error = "CONFLICT_ERROR"
-
-
-class DomainError(KeplerError):
-    status_code = 500
-    error = "DOMAIN_ERROR"
-
-
-class NotFoundError(KeplerError):
-    status_code = 404
-    error = "RESOURCE_NOT_FOUND"
-
-
-class ServiceUnavailable(KeplerError):
-    error = "DB unavailable"
-    status_code = 503
-
-
-class NoConvergence(DomainError):
-    error = "NO_CONVERGENCE"
-
-
-class PhysicsError(ValueError):
-    error = "PHYSICS_ERROR"
-
-
-class BodyNotFound(NotFoundError):
-    error = "BODY_NOT_FOUND"

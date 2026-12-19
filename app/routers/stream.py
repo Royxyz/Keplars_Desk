@@ -29,7 +29,6 @@ async def propagate_orbit_stream(data: PropagateStreamRequest):
         try:
             body = get_cache().require_by_name(data.body)
 
-            # compute how many events we will emit
             n_steps = int(data.duration_s / data.step_s) + 1
             if data.max_events is not None:
                 n_steps = min(n_steps, data.max_events)
